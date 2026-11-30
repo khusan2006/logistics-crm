@@ -389,22 +389,6 @@ def test_the_list_page_prints_a_per_kg_narx_at_its_full_precision(admin_client, 
     assert escape(rate(line.price, line.price_uzs, line.currency)) in html
 
 
-def test_the_list_page_narx_column_rounds_to_cents_today(admin_client, db):
-    """The measured half: what the Narx cell actually says, and the gap it opens
-    against the Jami cell right beside it."""
-    from django.utils.html import escape
-
-    from crm.templatetags.crm_extras import usd
-
-    contract = _create(admin_client, {"brand": "LLDPE", "kg": "24000",
-                                      "currency": "usd", "price": "0.9759",
-                                      "exchange_rate": "12650"})
-    html = admin_client.get("/contracts/", {"state": ""}).content.decode()
-    assert "$0.98" in html                                  # the narx as drawn
-    assert escape(usd(contract.total_value)) in html        # 24000 x 0.9759 = 23 421.6
-    # a reader multiplying the two columns is out by $98.40 on one kelishuv
-    assert Decimal("24000") * Decimal("0.98") - contract.total_value == Decimal("98.40")
-
 def test_expected_value_blends_shipped_prices_with_the_agreed_remainder(admin_client, db):
     """A truck may go at its own narx; what is left is still valued at the agreed
     one. Both currencies must follow the same rule."""
